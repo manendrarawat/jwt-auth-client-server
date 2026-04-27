@@ -53,6 +53,55 @@ Authentication-jwt/
 
 ![End-to-end auth workflow](./docs/auth-flow.svg)
 
+## Detailed Token Flow Diagram
+
+![Detailed token flow](./docs/token-flow-detailed.svg)
+
+### How To Read This Diagram
+
+- `User / UI` is what the user clicks and sees on the React pages.
+- `Browser` is where cookies live and where the access token is kept in memory.
+- `Express API` is your backend that creates and verifies tokens.
+- `Redis` stores refresh tokens so the backend can rotate and revoke them.
+
+### Detailed Flow By Token Type
+
+#### Access Token Detailed Flow
+1. Backend creates the access token after login.
+2. Backend sends it in the JSON response body.
+3. Client stores it only in memory through `setAccessToken(...)`.
+4. Axios attaches it as `Authorization: Bearer <token>`.
+5. Backend validates it in `verifyToken` for protected routes.
+6. If it expires, the protected API returns `401`.
+7. After refresh succeeds, the old access token is replaced in memory with the new one.
+
+#### Refresh Token Detailed Flow
+1. Backend creates the refresh token at login.
+2. Backend stores it in Redis with a TTL of 7 days.
+3. Backend sends it as an `httpOnly` cookie to the browser.
+4. Browser automatically includes that cookie in later requests because `withCredentials: true` is enabled in Axios.
+5. Frontend JavaScript cannot read this cookie.
+6. On `/auth/refresh-token`, backend checks:
+   - the cookie exists
+   - the JWT signature is valid
+   - the token exists in Redis
+7. If refresh succeeds, backend rotates it:
+   - deletes the old Redis key
+   - creates a new refresh token
+   - stores the new refresh token in Redis
+   - sends the new refresh cookie
+
+#### CSRF Token Detailed Flow
+1. Backend creates a CSRF token at login.
+2. Backend sends it as a readable cookie named `csrfToken`.
+3. Frontend reads it from `document.cookie`.
+4. Axios adds it to `x-csrf-token`.
+5. Backend compares:
+   - cookie: `req.cookies.csrfToken`
+   - header: `req.get("x-csrf-token")`
+6. If they do not match, backend rejects the request.
+7. This protects cookie-based routes like refresh and logout from forged cross-site requests.
+
 ### Token Flow Summary
 
 #### Access Token

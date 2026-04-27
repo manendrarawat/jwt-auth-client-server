@@ -10,8 +10,7 @@ import Dashboard from "./Dashboard.jsx";
 import { AuthContext } from "./AuthContext.jsx";
 
 function App() {
-  const { token, isLoading } =
-    useContext(AuthContext);
+  const { token, isLoading } = useContext(AuthContext);
 
   if (isLoading) {
     return <p>Loading...</p>;

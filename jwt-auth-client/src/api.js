@@ -44,27 +44,17 @@ api.interceptors.request.use(
   }
 );
 
-api.interceptors.response.use(
-  (res) => res,
-  async (err) => {
-    const originalRequest =
-      err.config;
+api.interceptors.response.use((res) => res, async (err) => {
+    const originalRequest = err.config;
 
     if (!err.response || !originalRequest) {
       return Promise.reject(err);
     }
 
-    const isUnauthorized =
-      err.response.status === 401;
-    const isRefreshRequest =
-      originalRequest.url ===
-      "/refresh-token";
+    const isUnauthorized = err.response.status === 401;
+    const isRefreshRequest = originalRequest.url === "/refresh-token";
 
-    if (
-      isUnauthorized &&
-      !isRefreshRequest &&
-      !originalRequest._retry
-    ) {
+    if ( isUnauthorized && !isRefreshRequest && !originalRequest._retry) {
       originalRequest._retry = true;
 
       try {

@@ -93,10 +93,7 @@ router.post("/login", async (req, res) => {
 
   const isValidPassword =
     user &&
-    (await bcrypt.compare(
-      password,
-      user.password
-    ));
+    (await bcrypt.compare(password, user.password ));
 
   if (!isValidPassword) {
     return res.status(401).json({
@@ -134,10 +131,7 @@ router.post("/login", async (req, res) => {
 
 
 // REFRESH TOKEN
-router.post(
-  "/refresh-token",
-  validateCsrfToken,
-  async (req, res) => {
+router.post("/refresh-token", validateCsrfToken, async (req, res) => {
   const token = req.cookies.refreshToken;
 
   if (!token) return res.sendStatus(401);
