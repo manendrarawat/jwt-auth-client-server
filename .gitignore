@@ -1,0 +1,3 @@
+node_modules/
+jwt-auth-client/node_modules/
+jwt-auth-server/node_modules/
